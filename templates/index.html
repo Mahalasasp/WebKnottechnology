@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Campus Events</title>
+</head>
+<body>
+  <h1>Campus Events</h1>
+  <div id="events"></div>
+
+<script>
+async function loadEvents() {
+  const res = await fetch('/events');
+  const evs = await res.json();
+  const c = document.getElementById('events');
+  evs.forEach(e => {
+    const div = document.createElement('div');
+    div.innerHTML = `
+      <h3>${e.title}</h3>
+      <p>Type: ${e.type} | Date: ${e.date || ''}</p>
+      <button onclick="register(${e.id})">Register</button>
+      <hr>`;
+    c.appendChild(div);
+  });
+}
+
+async function register(id) {
+  const name = prompt("Your name:");
+  const email = prompt("Your email:");
+  if (!email) return;
+  await fetch('/events/' + id + '/register', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({name, email})
+  });
+  alert("Registered (or already registered).");
+}
+
+loadEvents();
+</script>
+</body>
+</html>
